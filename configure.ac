@@ -646,7 +646,8 @@ LIBO_THIS_YEAR=${git_date:-2026}
 AC_DEFINE_UNQUOTED(LIBO_THIS_YEAR,$LIBO_THIS_YEAR)
 if test -f $SRC_ROOT/sources.ver; then
     # tarball creation time in unix epoch timestamp format in prep for reproducible builds
-    SOURCE_DATE_EPOCH=`stat -c %Y $SRC_ROOT/sources.ver`
+    # stat -c is GNU, stat -f is BSD (FreeBSD, macOS, ...)
+    SOURCE_DATE_EPOCH=`stat -c %Y $SRC_ROOT/sources.ver 2>/dev/null || stat -f %m $SRC_ROOT/sources.ver`
 else
     # commit-time in unix epoch timestamp format in prep for reproducible builds
     SOURCE_DATE_EPOCH=`git -C $SRC_ROOT log -1 --pretty=%ct 2>/dev/null`
@@ -13181,7 +13182,7 @@ if test "$ENABLE_PDFIUM" = "TRUE"; then
         AC_MSG_RESULT([external])
         SYSTEM_ABSEIL=TRUE
         AC_LANG_PUSH([C++])
-        PKG_CHECK_MODULES(ABSEIL, absl_bad_optional_access absl_bad_variant_access absl_inlined_vector )
+        PKG_CHECK_MODULES(ABSEIL, absl_bad_optional_access absl_bad_variant_access absl_flat_hash_set absl_inlined_vector )
         AC_LANG_POP([C++])
         ABSEIL_CFLAGS=$(printf '%s' "$ABSEIL_CFLAGS" | sed -e "s/-I/${ISYSTEM?}/g")
         FilterLibs "${ABSEIL_LIBS}"
