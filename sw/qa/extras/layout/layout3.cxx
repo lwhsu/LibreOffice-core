@@ -4007,7 +4007,10 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf174841)
     CPPUNIT_ASSERT(pXmlDoc);
 
     // Find the text array action for the second non-empty (shrunk) line etc.
+    // The page is centered in the window, whose size depends on the documents opened before, so
+    // check positions relative to the start of the first line.
     int nArray = 0;
+    tools::Long nLineStart = 0;
     for (size_t nAction = 0; nAction < xMetaFile->GetActionSize(); nAction++)
     {
         auto pAction = xMetaFile->GetAction(nAction);
@@ -4018,15 +4021,18 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf174841)
             auto pDXArray = pTextArrayAction->GetDXArray();
 
             if (nArray == 0)
+            {
                 CPPUNIT_ASSERT_EQUAL(size_t(76), pDXArray.size());
+                nLineStart = pTextArrayAction->GetPoint().X();
+            }
             else if (nArray == 1)
             {
                 // There should be 1 character, the hyphen of the first line
                 CPPUNIT_ASSERT_EQUAL(size_t(1), pDXArray.size());
 
-                auto nX = pTextArrayAction->GetPoint().X();
-                CPPUNIT_ASSERT_LESS(sal_Int32(11000), sal_Int32(nX));
-                CPPUNIT_ASSERT_GREATER(sal_Int32(10900), sal_Int32(nX));
+                auto nX = pTextArrayAction->GetPoint().X() - nLineStart;
+                CPPUNIT_ASSERT_LESS(sal_Int32(9330), sal_Int32(nX));
+                CPPUNIT_ASSERT_GREATER(sal_Int32(9230), sal_Int32(nX));
             }
             else if (nArray == 2)
                 CPPUNIT_ASSERT_EQUAL(size_t(77), pDXArray.size());
@@ -4037,10 +4043,10 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf174841)
                 CPPUNIT_ASSERT_EQUAL(size_t(1), pDXArray.size());
 
                 // tdf#174839 fix exceeding hyphen
-                // This was 11203, now 10972
-                auto nX = pTextArrayAction->GetPoint().X();
-                CPPUNIT_ASSERT_LESS(sal_Int32(11000), sal_Int32(nX));
-                CPPUNIT_ASSERT_GREATER(sal_Int32(10900), sal_Int32(nX));
+                // This was 9530, now 9299
+                auto nX = pTextArrayAction->GetPoint().X() - nLineStart;
+                CPPUNIT_ASSERT_LESS(sal_Int32(9330), sal_Int32(nX));
+                CPPUNIT_ASSERT_GREATER(sal_Int32(9230), sal_Int32(nX));
             }
             else if (nArray == 4)
                 CPPUNIT_ASSERT_EQUAL(size_t(73), pDXArray.size());
@@ -4049,9 +4055,9 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf174841)
                 // There should be 1 character, the hyphen of the 4th line
                 CPPUNIT_ASSERT_EQUAL(size_t(1), pDXArray.size());
 
-                auto nX = pTextArrayAction->GetPoint().X();
-                CPPUNIT_ASSERT_LESS(sal_Int32(11000), sal_Int32(nX));
-                CPPUNIT_ASSERT_GREATER(sal_Int32(10900), sal_Int32(nX));
+                auto nX = pTextArrayAction->GetPoint().X() - nLineStart;
+                CPPUNIT_ASSERT_LESS(sal_Int32(9330), sal_Int32(nX));
+                CPPUNIT_ASSERT_GREATER(sal_Int32(9230), sal_Int32(nX));
             }
             else if (nArray == 6)
                 CPPUNIT_ASSERT_EQUAL(size_t(76), pDXArray.size());
@@ -4065,10 +4071,10 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf174841)
 
                 CPPUNIT_ASSERT_EQUAL(u"-"_ustr, sLine);
 
-                // This is 10983 (and it was), the next array is for tdf#174840
-                auto nX = pTextArrayAction->GetPoint().X();
-                CPPUNIT_ASSERT_LESS(sal_Int32(11000), sal_Int32(nX));
-                CPPUNIT_ASSERT_GREATER(sal_Int32(10950), sal_Int32(nX));
+                // This is 9310 (and it was), the next array is for tdf#174840
+                auto nX = pTextArrayAction->GetPoint().X() - nLineStart;
+                CPPUNIT_ASSERT_LESS(sal_Int32(9330), sal_Int32(nX));
+                CPPUNIT_ASSERT_GREATER(sal_Int32(9280), sal_Int32(nX));
             }
             else if (nArray == 8)
             {
