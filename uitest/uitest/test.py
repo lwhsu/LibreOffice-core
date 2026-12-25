@@ -295,6 +295,10 @@ class UITest(object):
         if self.use_dispose:
             component.dispose()
         else:
+            # An idle handler may still be about to set the modified flag (Math updates the document
+            # from one). If that happened between isModified() and CloseDoc, the "Save changes?"
+            # dialog would block the synchronous executeCommand() below forever.
+            Toolkit.create(self._xContext).waitUntilAllIdlesDispatched()
             if component.isModified():
                 with self.execute_dialog_through_command('.uno:CloseDoc', close_button="discard"):
                     pass
